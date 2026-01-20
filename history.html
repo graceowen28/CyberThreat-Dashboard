@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Threat History</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'DM Sans', sans-serif; background: #f8fafc; padding: 40px; color: #0f172a; }
+        .card { background: white; padding: 30px; border-radius: 12px; max-width: 1000px; margin: 0 auto; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { text-align: left; padding: 15px; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f1f5f9; color: #64748b; font-size: 0.85rem; text-transform: uppercase; }
+
+        .resolved-tag { background: #dcfce7; color: #166534; padding: 5px 10px; border-radius: 15px; font-weight: bold; font-size: 0.8rem; }
+
+        .btn-restore { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.8rem; }
+        .btn-restore:hover { background: #fde68a; }
+
+        .csv-btn { float: right; padding: 10px; background: #0f172a; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h1>Resolved Threat Log</h1>
+        <button onclick="exportTableToCSV('threat_history.csv')" class="csv-btn">
+            <i class="fas fa-file-csv"></i> Download CSV
+        </button>
+    </div>
+    <a href="/" style="text-decoration:none; color:#2563eb; font-weight:bold; display:block; margin-bottom:20px;">← Back to Dashboard</a>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Status</th>
+            <th>Date Resolved</th>
+            <th>Threat Indicator</th>
+            <th>Type</th>
+            <th>Actions</th> </tr>
+        </thead>
+        <tbody>
+        {% for t in threats %}
+        <tr id="row-{{ t.id }}">
+            <td><span class="resolved-tag">RESOLVED</span></td>
+            <td>{{ t.date_resolved.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>{{ t.ip_address }}</td>
+            <td>{{ t.threat_type }}</td>
+            <td>
+                <button onclick="restore({{ t.id }})" class="btn-restore" title="Move back to Dashboard">
+                    <i class="fas fa-undo"></i> Restore
+                </button>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="text-align:center; padding:20px;">No resolved threats yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+    async function restore(id) {
+        if(confirm("Move this threat back to the Active Dashboard?")) {
+            await fetch('/api/unresolve/'+id);
+            // Visual feedback: Remove row
+            document.getElementById('row-'+id).style.display = 'none';
+        }
+    }
+
+    function exportTableToCSV(filename) {
+        var csv = [];
+        var rows = document.querySelectorAll("table tr");
+        for (var i = 0; i < rows.length; i++) {
+            var row = [], cols = rows[i].querySelectorAll("td, th");
+            for (var j = 0; j < cols.length - 1; j++) // Skip the 'Actions' column in CSV
+                row.push('"' + cols[j].innerText + '"');
+            csv.push(row.join(","));
+        }
+        var csvFile = new Blob([csv.join("\n")], {type: "text/csv"});
+        var downloadLink = document.createElement("a");
+        downloadLink.download = filename;
+        downloadLink.href = window.URL.createObjectURL(csvFile);
+        downloadLink.style.display = "none";
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SME Guardian</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root { --navy: #0f172a; --blue: #2563eb; --bg: #f8fafc; --white: #ffffff; --text: #334155; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); padding: 30px; margin: 0; }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .brand { font-size: 1.5rem; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 10px; }
+        .top-row { display: flex; gap: 20px; height: 380px; margin-bottom: 30px; }
+        .card { background: white; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; overflow: hidden; }
+        .map-container { flex: 2; position: relative; }
+        .chart-container { flex: 1; padding: 20px; display: flex; flex-direction: column; }
+        #map { height: 100%; width: 100%; }
+
+        .table-card { padding: 0; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 900px; }
+        th { text-align: left; padding: 15px 20px; background: #f1f5f9; color: #64748b; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+        td { padding: 15px 20px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+
+        /* SCORE BADGE AS LINK */
+        .score-link { text-decoration: none; padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; display: inline-block; transition: 0.2s; }
+        .score-link:hover { transform: scale(1.05); }
+        .high { background: #fee2e2; color: #991b1b; }
+        .med { background: #ffedd5; color: #9a3412; }
+
+        /* STANDARD BUTTONS */
+        .btn { text-decoration: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; }
+        .btn-primary { background: var(--navy); color: white; }
+        .btn-outline { background: white; border: 1px solid #cbd5e1; color: var(--navy); }
+        .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+        .fix-btn { background: var(--blue); color: white; }
+        .source-link { color: #64748b; font-size: 0.8rem; margin-right: 15px; text-decoration: none; border-bottom: 1px dotted #94a3b8; }
+
+        /* FIXED BUTTON STYLES */
+        .btn-grey { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
+        .btn-grey:hover { background: #e2e8f0; color: #0f172a; }
+        .btn-green { background: #dcfce7 !important; color: #166534 !important; border: 1px solid #bbf7d0 !important; cursor: default; }
+
+        .highlight-row { background-color: #eff6ff; transition: background 1s; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="brand"><i class="fas fa-shield-alt" style="color: var(--blue)"></i> SME Guardian</div>
+    <div>
+        <span style="margin-right: 15px; color: #64748b; font-weight: 500;"><i class="fas fa-building"></i> {{ settings.company_name }}</span>
+
+        <a href="/report" target="_blank" class="btn btn-outline"><i class="fas fa-file-pdf"></i> Report</a>
+
+        <a href="/guide" class="btn btn-outline">Help Guide</a>
+        <a href="/history" class="btn btn-outline">History</a>
+        <a href="/settings" class="btn btn-outline">Settings</a>
+        <button onclick="scan()" class="btn btn-primary">Scan Now</button>
+    </div>
+</div>
+
+<div class="top-row">
+    <div class="card map-container">
+        <div style="position: absolute; top: 15px; left: 15px; z-index: 999; background: white; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.9rem; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+            <i class="fas fa-globe"></i> Active Threat Origins
+        </div>
+        <div id="map"></div>
+    </div>
+    <div class="card chart-container">
+        <h3 style="margin-top: 0; font-size: 1.1rem;">Threat Summary</h3>
+        <div style="flex-grow: 1; position: relative;"><canvas id="chart"></canvas></div>
+    </div>
+</div>
+
+<div class="card table-card">
+    <table>
+        <thead>
+        <tr>
+            <th>Risk Score <i class="fas fa-external-link-alt" style="font-size:0.7rem; color:#94a3b8"></i></th>
+            <th>Threat Details</th>
+            <th>Type</th>
+            <th>Target Industry</th>
+            <th>Origin / Loc</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for t in threats %}
+        <tr id="row-{{ t.id }}">
+            <td>
+                <a href="/guide#scoring" class="score-link {{ 'high' if t.risk_score > 70 else 'med' }}">
+                    {{ t.risk_score }} / 100
+                </a>
+            </td>
+            <td>
+                <strong>{{ t.ip_address }}</strong><br>
+                <small style="color: #64748b;">{{ t.desc }}</small>
+            </td>
+            <td>{{ t.threat_type }}</td>
+            <td>
+                {% if t.affected_sector == settings.sector %}
+                <span style="color:var(--blue); font-weight:bold;">{{ t.affected_sector }}</span>
+                {% else %}
+                {{ t.affected_sector }}
+                {% endif %}
+            </td>
+            <td>{{ t.target_country }}</td>
+            <td>
+                <a href="{{ t.remediation_url }}" target="_blank" class="btn btn-sm fix-btn">Official Fix <i class="fas fa-external-link-alt"></i></a>
+                <button id="btn-{{t.id}}" onclick="resolve({{ t.id }})" class="btn btn-sm btn-grey" title="Mark as Fixed">
+                    <i class="fas fa-check"></i> Fixed?
+                </button>
+                <br>
+                <a href="{{ t.report_url }}" target="_blank" class="source-link" style="margin-top:8px; display:inline-block;">View Source</a>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="text-align: center; padding: 40px;">No active threats found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+<script>
+    var map = L.map('map', {zoomControl: false}).setView([20, 0], 2);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png').addTo(map);
+
+    // COORDINATE MAPPING
+    var coords = {
+        "USA": [37.0902, -95.7129], "Russia": [61.5240, 105.3188], "China": [35.8617, 104.1954],
+        "UK": [55.3781, -3.4360], "Germany": [51.1657, 10.4515], "France": [46.2276, 2.2137],
+        "Brazil": [-14.2350, -51.9253], "India": [20.5937, 78.9629]
+    };
+
+    {% for t in threats %}
+        var lat, lng;
+        var loc = "{{ t.target_country }}";
+        if (loc !== "Global" && coords[loc]) {
+            lat = coords[loc][0] + (Math.random() * 2 - 1);
+            lng = coords[loc][1] + (Math.random() * 2 - 1);
+        } else {
+            lat = (Math.random() * 120) - 60;
+            lng = (Math.random() * 360) - 180;
+        }
+
+        L.circleMarker([lat, lng], {
+            color: '{{ "#ef4444" if t.risk_score > 80 else "#f59e0b" }}',
+            radius: 6, fillOpacity: 0.7
+        }).addTo(map)
+        .bindPopup("<b>Origin:</b> " + loc + "<br><b>Risk:</b> {{ t.risk_score }}")
+        .on('click', function() {
+            var row = document.getElementById('row-{{ t.id }}');
+            row.scrollIntoView({behavior: "smooth", block: "center"});
+            row.classList.add('highlight-row');
+            setTimeout(() => row.classList.remove('highlight-row'), 2000);
+        });
+    {% endfor %}
+
+    var ctx = document.getElementById('chart').getContext('2d');
+    new Chart(ctx, { type: 'doughnut', data: { labels: ['Critical', 'Med'], datasets: [{ data: [{{ threats|selectattr('risk_score', 'ge', 80)|list|length }}, {{ threats|selectattr('risk_score', 'lt', 80)|list|length }}], backgroundColor: ['#ef4444', '#f59e0b'] }] }, options: { maintainAspectRatio: false, cutout: '75%', plugins: { legend: { position: 'bottom' } } } });
+
+    async function scan() { document.querySelector('.btn-primary').innerText = "Scanning..."; await fetch('/api/refresh', {method: 'POST'}); location.reload(); }
+
+    async function resolve(id) {
+        if(confirm("Confirm: Threat resolved?")) {
+            var btn = document.getElementById('btn-' + id);
+            btn.className = "btn btn-sm btn-green";
+            btn.innerHTML = '<i class="fas fa-check-circle"></i> Resolved';
+            await fetch('/api/resolve/'+id);
+            setTimeout(function() { document.getElementById('row-'+id).style.opacity = '0.3'; }, 500);
+        }
+    }
+</script>
+</body>
+</html>

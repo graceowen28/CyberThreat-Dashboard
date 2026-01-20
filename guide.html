@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>SME Security Guide</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'DM Sans', sans-serif; background: #f8fafc; color: #334155; line-height: 1.6; margin: 0; padding: 40px; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 50px; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        h1 { color: #0f172a; font-size: 2.2rem; margin-bottom: 10px; }
+        .subtitle { color: #64748b; font-size: 1.1rem; margin-bottom: 40px; }
+        .section { margin-bottom: 50px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+        h2 { color: #2563eb; font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
+        .plain-english { background: #eff6ff; padding: 20px; border-radius: 8px; border-left: 4px solid #2563eb; margin: 20px 0; }
+        .ext-link { display: inline-block; background: #f1f5f9; padding: 10px 15px; border-radius: 6px; text-decoration: none; color: #0f172a; font-weight: bold; margin-top: 10px; border: 1px solid #cbd5e1; }
+        .ext-link:hover { background: #e2e8f0; }
+        .score-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .score-table th { text-align: left; background: #f1f5f9; padding: 10px; border-bottom: 2px solid #e2e8f0; }
+        .score-table td { padding: 10px; border-bottom: 1px solid #e2e8f0; }
+        .back-link { display: inline-block; margin-bottom: 30px; text-decoration: none; color: #64748b; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<a href="/" class="back-link">← Back to Dashboard</a>
+
+<div class="container">
+    <h1>Threat Knowledge Base</h1>
+    <div class="subtitle">Plain English explanations for the threats detected by SME Guardian.</div>
+
+    <div id="scoring" class="section">
+        <h2>📊 How We Calculate Risk</h2>
+        <table class="score-table">
+            <tr><th>Factor</th><th>Points</th><th>Reason</th></tr>
+            <tr><td><strong>Base Risk</strong></td><td>30</td><td>Every threat starts here.</td></tr>
+            <tr><td><strong>Critical Type</strong></td><td>+35</td><td>Ransomware / Remote Control.</td></tr>
+            <tr><td><strong>Industry Match</strong></td><td>+20</td><td>Targeting YOUR specific sector.</td></tr>
+            <tr><td><strong>Location Match</strong></td><td>+10</td><td>Targeting YOUR specific country.</td></tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>1. Remote Code Execution (RCE)</h2>
+        <div class="plain-english"><strong>In Plain English:</strong> Total Control. A hacker can run any command they want on your computer from across the world.</div>
+        <a href="https://www.crowdstrike.com/en-gb/cybersecurity-101/cyberattacks/remote-code-execution/" target="_blank" class="ext-link">Read CrowdStrike Guide ↗</a>
+    </div>
+
+    <div class="section">
+        <h2>2. Privilege Escalation</h2>
+        <div class="plain-english"><strong>In Plain English:</strong> Admin Access. An attacker enters as a "Guest" but finds a bug that lets them become "Administrator."</div>
+        <a href="https://www.crowdstrike.com/en-gb/cybersecurity-101/cyberattacks/privilege-escalation/" target="_blank" class="ext-link">Read CrowdStrike Guide ↗</a>
+    </div>
+
+    <div class="section">
+        <h2>3. Vulnerability (CVE)</h2>
+        <div class="plain-english"><strong>In Plain English:</strong> Software Flaw. A known bug in programs that hackers use as a back door.</div>
+        <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" class="ext-link">View CISA Catalog ↗</a>
+    </div>
+
+    <div class="section">
+        <h2>4. Buffer Overflow</h2>
+        <div class="plain-english"><strong>In Plain English:</strong> System Crash. Attackers flood a program with too much data, causing it to crash and break in.</div>
+        <a href="https://www.fortinet.com/uk/resources/cyberglossary/buffer-overflow" target="_blank" class="ext-link">Read Fortinet Guide ↗</a>
+    </div>
+
+    <div class="section">
+        <h2>5. DDoS (Denial of Service)</h2>
+        <div class="plain-english"><strong>In Plain English:</strong> Traffic Jam. Hackers overwhelm your website so real customers cannot get through.</div>
+        <a href="https://www.ncsc.gov.uk/collection/denial-service-dos-guidance-collection" target="_blank" class="ext-link">Read NCSC Guide ↗</a>
+    </div>
+
+    <div class="section">
+        <h2>6. Phishing</h2>
+        <div class="plain-english"><strong>In Plain English:</strong> Fake Emails. Messages pretending to be trusted sources (Banks, Managers) to steal passwords.</div>
+        <a href="https://www.ncsc.gov.uk/section/respond-recover/phishing" target="_blank" class="ext-link">Read NCSC Guide ↗</a>
+    </div>
+
+    <div class="section">
+        <h2>7. Ransomware</h2>
+        <div class="plain-english"><strong>In Plain English:</strong> Digital Kidnapping. A virus encrypts your files and demands payment.</div>
+        <a href="https://www.ncsc.gov.uk/section/respond-recover/sole-ransomware-attack" target="_blank" class="ext-link">Read NCSC Guide ↗</a>
+    </div>
+
+</div>
+
+</body>
+</html>
